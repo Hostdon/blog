@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - master  # Set a branch name to trigger deployment
+  pull_request:
+    branches:
+      - master
 
 jobs:
   deploy:
@@ -27,10 +30,13 @@ jobs:
           cache-dependency-path: '**/package-lock.json'
 
       - run: npm ci
+      - name: Generate OGP images
+        run: npm run build:ogp
       - name: Build
         run: hugo --minify
 
       - name: Deploy
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         uses: peaceiris/actions-gh-pages@v3
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
